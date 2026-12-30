@@ -11,58 +11,37 @@
   const solid = () => top.classList.toggle('solid', scrollY > innerHeight * 0.6);
   addEventListener('scroll', solid, { passive: true }); solid();
 
-  // frame-sequence canvas: draws frame i "contain"-fitted, sharp on retina
-  function seq(canvas, dir, count, zoom = 1) {
-    const imgs = Array.from({ length: count }, (_, i) => { const im = new Image(); im.decoding = 'async'; im.src = `assets/${dir}/${String(i).padStart(3, '0')}.webp`; return im; });
-    const ctx = canvas.getContext('2d'); let cur = 0;
-    function draw(i) {
-      cur = i; let im = imgs[i];
-      if (!im.complete || !im.naturalWidth) { for (let k = i; k >= 0; k--) if (imgs[k].complete && imgs[k].naturalWidth) { im = imgs[k]; break; } }
-      if (!im.naturalWidth) return;
-      const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-      const w = Math.round(r.width * d), h = Math.round(r.height * d);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      const fit = (typeof zoom === 'function' ? zoom() : zoom), s = fit < 0 ? w / im.naturalWidth * 0.95 : Math.min(w / im.naturalWidth, h / im.naturalHeight) * fit; // fit<0: fill width (phones)
-      const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-      ctx.clearRect(0, 0, w, h); ctx.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
-    }
-    imgs.forEach((im, i) => im.onload = () => { if (i === cur || i === 0) draw(cur); });
-    addEventListener('resize', () => draw(cur));
-    return { draw, count };
+  // loupe ring: 120 ticks, every 10th long, plus the 10x mark
+  const ring = $('#ring');
+  if (ring) {
+    let s = '<circle cx="200" cy="200" r="196" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="200" cy="200" r="168" fill="none" stroke="currentColor" stroke-width="3"/>';
+    for (let i = 0; i < 120; i++) { const a = i * Math.PI / 60, l = i % 10 ? 7 : 15, c = Math.cos(a), n = Math.sin(a); s += `<line x1="${200 + c * 190}" y1="${200 + n * 190}" x2="${200 + c * (190 - l)}" y2="${200 + n * (190 - l)}" stroke="currentColor" stroke-width="${i % 10 ? 1 : 1.6}"/>`; }
+    ring.innerHTML = s;
   }
 
-  const spin = seq($('#spin'), 'spin', 84, () => innerWidth > 860 ? 1.4 : -1); // frames are mostly black; zoom in on the card
-  const tri = seq($('#tri'), 'tri', 60);
-  const lines = $$('.proof .lines span'), steps = $$('.formats li');
+  // sample card QR: the same link the printed card carries
+  const qr = $('#qr');
+  if (qr && window.qrcode) { const q = qrcode(0, 'M'); q.addData('https://www.giglab.in/verify.html#GIG-GL-26-12-060013'); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); }
 
-  if (reduce || !window.gsap) { spin.draw(83); tri.draw(59); steps.forEach(s => s.classList.add('on')); return; }
+  if (reduce || !window.gsap) return; // everything is already visible without motion
 
   gsap.registerPlugin(ScrollTrigger);
   const lenis = new Lenis({ lerp: 0.12 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length > 1) { e.preventDefault(); lenis.scrollTo(id); } }));
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length > 1) { e.preventDefault(); lenis.scrollTo(id, { offset: -10 }); } }));
 
-  // hero: card turns to face you as you scroll; proof lines swap in thirds
-  let shown = 0;
-  function show(n) {
-    if (n === shown) return;
-    gsap.to(lines[shown], { yPercent: n > shown ? -100 : 100, opacity: 0, duration: .5, ease: 'expo.out' });
-    gsap.fromTo(lines[n], { yPercent: n > shown ? 100 : -100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .6, ease: 'expo.out' });
-    shown = n;
-  }
-  gsap.set(lines.slice(1), { yPercent: 100, opacity: 0 });
-  ScrollTrigger.create({
-    trigger: '#hero', start: 'top top', end: '+=180%', pin: true, scrub: true,
-    onUpdate: st => { spin.draw(16 + Math.round(st.progress * 67)); show(Math.min(2, Math.floor(st.progress * 3.2))); }
-  });
+  // the one authored moment: the ruby goes under the loupe and the readings arrive one by one
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '#stage', start: 'top top', end: '+=230%', pin: true, scrub: 0.6 } });
+  tl.from('.lens', { scale: 0.62, duration: 1, ease: 'power2.out' })
+    .from('#ring', { rotation: -75, duration: 1, ease: 'power2.out' }, 0)
+    .from('.stone', { scale: 0.8, filter: 'blur(6px)', duration: 1, ease: 'power2.out' }, 0)
+    .from('.rd', { opacity: 0, y: 18, duration: 0.5, stagger: 0.32, ease: 'power2.out' }, 0.7)
+    .from('.verdict', { opacity: 0, y: 28, duration: 0.6, ease: 'power3.out' }, '+=0.15')
+    .to({}, { duration: 0.5 });
 
-  // reports: trifold opens; the format list follows it
-  ScrollTrigger.create({
-    trigger: '#reports', start: 'top top', end: '+=160%', pin: true, scrub: true,
-    onUpdate: st => { tri.draw(Math.round(st.progress * 59)); const k = Math.min(2, Math.floor(st.progress * 3)); steps.forEach((s, i) => s.classList.toggle('on', i === k)); }
-  });
-  spin.draw(16); tri.draw(0);
+  // the card settles flat as it reaches you
+  gsap.from('#rcard', { rotateX: 16, rotateZ: -3, y: 70, ease: 'none', scrollTrigger: { trigger: '#reports', start: 'top 85%', end: 'top 25%', scrub: 0.6 } });
 })();
 
 function norm(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, ''); }

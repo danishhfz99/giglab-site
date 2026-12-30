@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Verify a report · GIG Gemological Laboratory</title>
+<title>Verify a report | GIG Gemological Laboratory</title>
 <meta name="description" content="Check that a GIG Gemological Laboratory report is genuine. Type the report number or scan the QR code.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#C7CED4">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/seal.png">
 <link rel="stylesheet" href="site.css">
 <style>
-.vpage{min-height:100svh;padding:120px 0 80px;background:var(--black)}
-.vpage h1{font-size:clamp(2.2rem,5vw,4rem);color:#fff}
-.vpage .intro{color:var(--on-dark-2);margin:16px 0 36px;font-size:1.08rem}
-.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
-.result{margin-top:8px}
-.card{background:var(--paper);color:var(--ink);border-radius:20px;padding:28px 28px 10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.vpage{min-height:100svh;padding:130px 0 90px;background:var(--lab);color:var(--lab-ink)}
+.vpage h1{font-size:clamp(2.4rem,5vw,4.2rem);color:var(--ink)}
+.vpage .intro{margin:18px 0 36px;font-size:1.08rem}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px 72px;align-items:start}
+.result{margin-top:28px}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:28px 28px 10px;box-shadow:0 1px 0 var(--line),0 30px 60px -30px rgba(40,34,20,.45)}
 .status{display:flex;gap:16px;align-items:flex-start;padding-bottom:22px;border-bottom:1.5px solid var(--ink)}
 .status svg{width:40px;height:40px;flex:none}
 .status b{font-stretch:var(--wide);font-weight:800;font-size:1.25rem;display:block;line-height:1.15}
@@ -24,20 +24,22 @@
 .rows div:last-child{border-bottom:0}
 .rows span{color:var(--muted)}
 .rows b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;font-size:.78rem;font-weight:700;background:#efe3bf;color:#5d4a14;border-radius:999px;padding:3px 10px;margin-top:8px}
-.pending{border:1.5px solid #4a4235;border-radius:20px;padding:26px;color:var(--on-dark)}
-.pending b{font-stretch:var(--wide);font-weight:800;font-size:1.2rem;color:#fff;display:block}
-.pending p{color:var(--on-dark-2);margin:10px 0 20px}
-.side h2{font-size:1.3rem;color:#fff}
-.side ol{padding-left:1.2em;color:var(--on-dark-2);margin-top:14px;display:grid;gap:10px}
-.side .back{display:inline-block;margin-top:28px;color:var(--on-dark-2)}
-@media (max-width:860px){.vgrid{grid-template-columns:1fr;gap:40px}.vpage{padding-top:96px}}
+.tag{display:inline-block;font-size:.82rem;font-weight:600;background:var(--paper-2);color:var(--gold-ink);border-radius:999px;padding:3px 10px;margin-top:8px}
+.pending{background:var(--card);border-radius:20px;padding:26px;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.pending b{font-stretch:var(--wide);font-weight:800;font-size:1.2rem;display:block}
+.pending p{color:var(--ink-2);margin:10px 0 20px}
+.pending .btn{margin:0 8px 8px 0}
+.side{background:var(--paper);border-radius:20px;padding:30px}
+.side h2{font-size:1.3rem}
+.side ol{padding-left:1.2em;color:var(--ink-2);margin-top:14px;display:grid;gap:10px}
+.side .back{display:inline-block;margin-top:24px;color:var(--ink-2)}
+@media (max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr);gap:40px}.vpage{padding-top:100px}}
 </style>
 </head>
 <body>
 <header class="top solid" id="top">
   <div class="wrap">
-    <a class="brand" href="./" aria-label="GIG Gemological Laboratory, home"><img src="assets/seal.png" alt="" width="34" height="39"><span><span class="wm">GIG</span><small>Gemological Laboratory</small></span></a>
+    <a class="brand" href="./" aria-label="GIG Gemological Laboratory, home"><img src="assets/seal.png" alt="" width="36" height="41"><span><span class="wm">GIG</span><small>Gemological Laboratory</small></span></a>
     <nav aria-label="Main"><a href="./#tests">Tests</a><a href="./#reports">Reports</a><a href="./#visit">Visit</a></nav>
   </div>
 </header>
@@ -48,7 +50,7 @@
       <p class="intro">Type the report number exactly as printed, or scan the QR code on the report.</p>
       <form class="vform" id="vform">
         <label><span class="sr">Report number</span><input id="vno" placeholder="GIG/GL/26/12/060013" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
-        <button class="btn gold" type="submit">Verify</button>
+        <button class="btn ink" type="submit">Verify</button>
       </form>
       <div class="result" id="out" aria-live="polite"></div>
     </div>
@@ -65,7 +67,7 @@
 </main>
 <script>
 // shortcut: no online database yet, so only the sample number returns a result; swap lookup() for the Firebase read once it is set up
-const SAMPLE = { id: 'GIG/GL/26/12/060013', issued: '30 Dec 2026', rows: [['Gemstone', 'Natural Ruby'], ['Species', 'Corundum'], ['Weight', '4.67 ct (5.13 Ratti)'], ['Shape & cut', 'Oval · Mixed'], ['Colour', 'Red'], ['Ref. Index', '1.762 - 1.770'], ['Spc. Gravity', '4.00'], ['Inclusions', 'Silk, fingerprints']] };
+const SAMPLE = { id: 'GIG/GL/26/12/060013', issued: '30 Dec 2026', rows: [['Gemstone', 'Natural Ruby'], ['Species', 'Corundum'], ['Report level', 'Premium'], ['Weight', '4.67 ct (5.13 ratti)'], ['Shape and cut', 'Oval, mixed brilliant'], ['Colour', 'Pigeon blood red'], ['Ref. index', '1.762 - 1.770'], ['Spc. gravity', '4.00'], ['Inclusions', 'Silk, fingerprints'], ['Clarity', 'VS'], ['Origin', 'Burma'], ['Comments', 'No indication of heating']] };
 const PHONE = '98313 42597', WA = 'https://wa.me/919831342597';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,7 +86,7 @@ function show(raw) {
     return;
   }
   const msg = encodeURIComponent('Please verify GIG report ' + pretty(n));
-  out.innerHTML = '<div class="pending"><b>We are moving reports online</b><p>Online checking for report ' + esc(pretty(n)) + ' starts soon. Until then, send us the number on WhatsApp and we will confirm it for you.</p><a class="btn gold" href="' + WA + '?text=' + msg + '" target="_blank" rel="noopener">Ask on WhatsApp</a> <a class="btn ghost" href="tel:+919831342597">Call ' + PHONE + '</a></div>';
+  out.innerHTML = '<div class="pending"><b>We are moving reports online</b><p>Online checking for report ' + esc(pretty(n)) + ' starts soon. Until then, send us the number on WhatsApp and we will confirm it for you.</p><a class="btn ink" href="' + WA + '?text=' + msg + '" target="_blank" rel="noopener">Ask on WhatsApp</a> <a class="btn line" href="tel:+919831342597">Call ' + PHONE + '</a></div>';
 }
 
 $('#vform').onsubmit = e => { e.preventDefault(); const n = norm($('#vno').value); history.replaceState(null, '', '#' + n); show(n); };

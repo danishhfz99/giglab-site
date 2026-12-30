@@ -23,22 +23,39 @@
   const qr = $('#qr');
   if (qr && window.qrcode) { const q = qrcode(0, 'M'); q.addData('https://www.giglab.in/verify.html#GIG-GL-26-12-060013'); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); }
 
+  // sample report: card or trifold
+  const sw = $('.fswitch');
+  if (sw) {
+    const show = f => { $$('.fswitch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); $$('.fpanel').forEach(p => p.hidden = p.dataset.p !== f); window.ScrollTrigger && ScrollTrigger.refresh(); };
+    sw.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.f); };
+    show('card');
+  }
+
   if (reduce || !window.gsap) return; // everything is already visible without motion
 
   gsap.registerPlugin(ScrollTrigger);
-  const lenis = new Lenis({ lerp: 0.12 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length > 1) { e.preventDefault(); lenis.scrollTo(id, { offset: -10 }); } }));
+  const touch = ScrollTrigger.isTouch === 1; // phones and tablets: native scroll, no Lenis
+  ScrollTrigger.config({ ignoreMobileResize: true }); // the address bar hiding must not re-measure the pin
+  if (touch) ScrollTrigger.normalizeScroll(true); // keeps the pinned scene steady under a finger flick
+  else {
+    const lenis = new Lenis({ lerp: 0.12 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+    $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length > 1) { e.preventDefault(); lenis.scrollTo(id, { offset: -10 }); } }));
+  }
 
   // the one authored moment: the ruby goes under the loupe and the readings arrive one by one
-  const tl = gsap.timeline({ scrollTrigger: { trigger: '#stage', start: 'top top', end: '+=230%', pin: true, scrub: 0.6 } });
-  tl.from('.lens', { scale: 0.62, duration: 1, ease: 'power2.out' })
+  // on touch a flick would skip the scene, so it snaps to each step: loupe, readings, result
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '#stage', start: 'top top', end: touch ? '+=300%' : '+=230%', pin: true, scrub: 0.6, anticipatePin: 1,
+    snap: touch ? { snapTo: 'labelsDirectional', duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power1.inOut' } : false } });
+  tl.addLabel('in').from('.lens', { scale: 0.62, duration: 1, ease: 'power2.out' })
     .from('#ring', { rotation: -75, duration: 1, ease: 'power2.out' }, 0)
     .from('.stone', { scale: 0.8, filter: 'blur(6px)', duration: 1, ease: 'power2.out' }, 0)
+    .addLabel('loupe', 1)
     .from('.rd', { opacity: 0, y: 18, duration: 0.5, stagger: 0.32, ease: 'power2.out' }, 0.7)
+    .addLabel('read')
     .from('.verdict', { opacity: 0, y: 28, duration: 0.6, ease: 'power3.out' }, '+=0.15')
-    .to({}, { duration: 0.5 });
+    .addLabel('result').to({}, { duration: 0.5 }).addLabel('out');
 
   // the card settles flat as it reaches you
   gsap.from('#rcard', { rotateX: 16, rotateZ: -3, y: 70, ease: 'none', scrollTrigger: { trigger: '#reports', start: 'top 85%', end: 'top 25%', scrub: 0.6 } });

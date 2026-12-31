@@ -20,6 +20,7 @@
 .status svg{width:40px;height:40px;flex:none}
 .status b{font-stretch:var(--wide);font-weight:800;font-size:1.25rem;display:block;line-height:1.15}
 .status span{color:var(--muted);font-size:.95rem;display:block;margin-top:4px}
+.shot{display:block;width:100%;max-width:340px;aspect-ratio:1;object-fit:contain;margin:22px auto 10px;border-radius:14px;background:#fff}
 .rows div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--line);font-size:1rem}
 .rows div:last-child{border-bottom:0}
 .rows span{color:var(--muted)}
@@ -93,7 +94,7 @@ async function show(raw) {
   if (mine !== turn) return;   // another number was asked for meanwhile
   if (r && r.status === 'void') return note('This report was cancelled', 'GIG Lab cancelled report ' + esc(r.id) + ' on ' + esc(r.voided) + '. Do not rely on it. Ask us before you buy.');
   if (r) {
-    out.innerHTML = '<div class="card"><div class="status"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2f7a4e"/><path d="M11 20.5l6 6 12-13" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Genuine GIG report</b><span>These are the details our lab recorded.</span>' + (r === SAMPLE ? '<em class="tag">Sample report, for demonstration</em>' : '') + '</div></div><div class="rows">' +
+    out.innerHTML = '<div class="card"><div class="status"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2f7a4e"/><path d="M11 20.5l6 6 12-13" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Genuine GIG report</b><span>These are the details our lab recorded.</span>' + (r === SAMPLE ? '<em class="tag">Sample report, for demonstration</em>' : '') + '</div></div>' + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(r.photo || '') ? '<img class="shot" src="' + r.photo + '" alt="Photo recorded for report ' + esc(r.id) + '">' : '') + '<div class="rows">' +
       [['Report no.', r.id], ['Issued', r.issued]].concat(r.rows).map(x => '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div></div>';
     return;
   }

@@ -83,10 +83,23 @@ async function lookup(n) {
   return JSON.parse((await res.json()).fields.json.stringValue);
 }
 
+// made-up certificates we show to shops: never called genuine
+const SAMPLES = {
+  'GIG-GL-SAMPLE-01': { photo: 'samples/01.jpg', rows: [['Gemstone', 'Natural Blue Sapphire'], ['Species', 'Corundum'], ['Weight', '5.12 Ct / 5.63 Rt'], ['Measurements', '10.40 x 9.20 x 6.10 mm'], ['Shape & cut', 'Cushion · Mixed cut'], ['Colour', 'Royal Blue'], ['Lustre', 'Vitreous'], ['Ref. Index', '1.762-1.770'], ['Spc. Gravity', '4.00'], ['Inclusions', 'Fine silk, fingerprints'], ['Clarity', 'VS'], ['Origin', 'Ceylon (Sri Lanka)']] },
+  'GIG-GL-SAMPLE-02': { photo: 'samples/02.jpg', rows: [['Gemstone', 'Natural Diamond'], ['Weight', '1.01 Ct / 1.11 Rt'], ['Measurements', '6.42 - 6.45 x 3.98 mm'], ['Shape & cut', 'Round · Brilliant'], ['Colour grade', 'G · Near colourless'], ['Clarity grade', 'VS1 · Very slightly included'], ['Cut grade', 'Excellent'], ['Polish', 'Excellent'], ['Symmetry', 'Excellent'], ['Fluorescence', 'None'], ['Clarity characteristics', 'Pinpoint, feather'], ['Ref. Index', '2.417'], ['Spc. Gravity', '3.52']] },
+  'GIG-GL-SAMPLE-03': { photo: 'samples/03.jpg', rows: [['Gemstone', "Natural Chrysoberyl Cat's Eye"], ['Species', 'Chrysoberyl'], ['Weight', '6.35 Ct / 6.98 Rt'], ['Measurements', '11.20 x 9.10 x 6.40 mm'], ['Shape & cut', 'Oval · Cabochon'], ['Colour', 'Honey Yellow'], ['Lustre', 'Vitreous'], ['Ref. Index', '1.746-1.755'], ['Spc. Gravity', '3.73'], ['Inclusions', 'Parallel needles'], ['Clarity', 'Translucent'], ['Origin', 'Ceylon (Sri Lanka)']] }
+};
+function sampleCard(n) {
+  const r = SAMPLES[n];
+  return '<div class="card"><div class="status"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#8a6c1f"/><path d="M12 14h16M12 20h16M12 26h10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><div><b>Sample certificate</b><span>This shows how a GIG report looks online. It is not a report on a real stone.</span></div></div><img class="shot" src="' + r.photo + '" alt="Sample photo"><div class="rows">' +
+    [['Report no.', pretty(n)], ['Issued', '01 Jan 2027']].concat(r.rows).map(x => '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div></div>';
+}
+
 let turn = 0;
 async function show(raw) {
   const n = norm(raw), out = $('#out');
   if (!n) { out.innerHTML = ''; return; }
+  if (Object.hasOwn(SAMPLES, n)) { ++turn; out.innerHTML = sampleCard(n); return; }
   const mine = ++turn, msg = encodeURIComponent('Please verify GIG report ' + pretty(n));
   const note = (head, text) => { out.innerHTML = '<div class="pending"><b>' + head + '</b><p>' + text + '</p><a class="btn ink" href="' + WA + '?text=' + msg + '" target="_blank" rel="noopener">Ask on WhatsApp</a> <a class="btn line" href="tel:+919831342597">Call ' + PHONE + '</a></div>'; };
   out.innerHTML = '<p class="intro">Checking ' + esc(pretty(n)) + '…</p>';

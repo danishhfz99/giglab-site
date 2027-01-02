@@ -90,6 +90,8 @@ p{text-wrap:pretty;max-width:62ch}
 .kinds{list-style:none;padding:0;border-top:1.5px solid var(--ink)}
 .kinds li{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:24px;padding:22px 0;border-bottom:1px solid var(--line)}
 .kinds h3{font-size:1.25rem}
+.kinds h3 a{text-decoration-color:var(--line-2)}
+.kinds h3 a:hover{text-decoration-color:currentColor}
 .kinds p{color:var(--ink-2);font-size:.98rem}
 
 /* trade line */
